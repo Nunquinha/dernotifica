@@ -8,6 +8,8 @@ function derDocumentModel(r){
  return {version:'DER-formulario-1',formal,heading:formal?(embargo?'ORDEM DE EMBARGO':'NOTIFICAÇÃO ADMINISTRATIVA'):'ALERTA CCO',subject:r.kind==='access'?'Acesso rodoviário':r.kind==='occupation'?'Ocupação da faixa de domínio':'Embargo de obra ou serviço',intro,followup,actions,body:formal?intro+(embargo?'':' No prazo de '+r.days+' dias corridos: '+actions.filter(a=>a.selected).map(a=>a.text).join(' '))+' '+followup:r.description};
 }
 async function derPdfBlob(r,options={}){
+ if(typeof getRecordFile==='function')await Promise.all((r.attachments||[]).filter(a=>!a.data&&(!options.photosOnly||!a.scan)).map(a=>getRecordFile(r.id,a.key)));
+
  const {PDFDocument,StandardFonts,rgb,PDFString}=PDFLib,pdf=await PDFDocument.create(),normal=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold),italic=await pdf.embedFont(StandardFonts.HelveticaOblique);
  const C={ink:rgb(.14,.21,.17),muted:rgb(.36,.43,.36),line:rgb(.8,.84,.79),fill:rgb(.93,.95,.92),gray:rgb(.85,.85,.85),yellow:rgb(1,.9,0),white:rgb(1,1,1)},W=595.28,H=841.89,M=45,WIDTH=W-M*2;
  const clean=v=>String(v??'—').replace(/[\u{1F000}-\u{1FFFF}]/gu,'').replace(/[→↗⌖✓]/g,'').replace(/[^\x00-\xFF\u2010-\u2022\u2026\u20AC]/g,'-');
